@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="org.felipe.pruebaoregon.controller.HelloController">
+
+    <!-- HUD superior -->
+    <top>
+        <HBox spacing="20" style="-fx-padding: 10;">
+            <children>
+                <Label fx:id="lifeLabel" text="Vida: 100"/>
+                <Label fx:id="scoreLabel" text="Puntaje: 0"/>
+                <Label fx:id="scenarioLabel" text="Escenario: PLAINS"/>
+            </children>
+        </HBox>
+    </top>
+
+    <center>
+        <Canvas fx:id="gameCanvas" width="800.0" height="550.0"/>
+    </center>
+
+</BorderPane>

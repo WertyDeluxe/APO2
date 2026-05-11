@@ -1,0 +1,335 @@
+ChatGPT dijo:
+
+He revisado tu archivo “2025-2_Seguimiento Ordenamiento.pdf” y este es el resumen de lo que te piden en el seguimiento de Algoritmos y Programación II:
+
+📌 Contexto
+
+El ejercicio se basa en un torneo ficticio de Clash Royale League (CRL 2025), donde debes desarrollar un programa para ordenar jugadores según diferentes criterios de rendimiento.
+
+📋 Formato de entrada
+
+Tendrás un archivo de texto, cada línea representa un jugador con los siguientes atributos separados por ;:
+
+Nombre del Jugador
+
+Nivel del Rey (1 – 15)
+
+Cantidad de Trofeos (0 – 9000)
+
+Cantidad de Copas (monedas)
+
+Cantidad de Coronas
+
+Cartas Desbloqueadas
+
+Victorias Totales
+
+Victorias en el Torneo
+
+Ejemplo de línea:
+
+AnaCR;12;5600;200;350;105;2500;35
+
+🎯 Objetivos
+
+Implementar algoritmos clásicos de ordenamiento en estructuras de datos lineales.
+
+Usar Comparable y Comparator para definir relaciones de orden entre jugadores.
+
+Solución orientada a objetos.
+
+✅ Entregables
+
+Diagrama de clases (con la clase Jugador y otras que necesites).
+
+Codificación del modelo en Java.
+
+Funcionalidades para:
+
+Leer el archivo en el formato dado.
+
+Escribir resultados en el mismo formato.
+
+📑 Restricciones sobre uso de IA (Nivel 2 – Planeación)
+
+Permitido: usar IA para lluvia de ideas, diagramas preliminares y estrategias de ordenamiento.
+
+No permitido: copiar/pegar código directamente generado por IA.
+
+Debes entregar un informe de 1 página explicando:
+
+Qué prompts usaste.
+
+Qué ideas tomaste.
+
+Qué adaptaste o mejoraste por tu cuenta.
+
+👉 ¿Quieres que te ayude primero a diseñar el diagrama de clases (con Jugador, GestorJugadores, etc.), o prefieres que te proponga estrategias de ordenamiento para que luego decidas cuáles implementar?
+
+Dijiste:
+Dame un ejemplo de como podria hacerlo
+ChatGPT dijo:
+
+Perfecto Werty 🚀, te muestro un ejemplo completo de cómo podrías empezar a resolver el seguimiento, siguiendo lo que pide tu profesor y sin pegar código directo de IA en la entrega final.
+
+Lo hago paso a paso:
+
+1️⃣ Diagrama de Clases (propuesta simple)
++----------------+
+|   Jugador      |
++----------------+
+| - nombre:String|
+| - nivelRey:int |
+| - trofeos:int  |
+| - copas:int    |
+| - coronas:int  |
+| - cartas:int   |
+| - victoriasTot:int |
+| - victoriasTor:int |
++----------------+
+| + compareTo(Jugador):int |
+| + toString():String       |
++----------------+
+
++----------------------+
+| GestorJugadores      |
++----------------------+
+| - jugadores:List<Jugador> |
++----------------------+
+| + cargarDesdeArchivo(ruta:String):void |
+| + guardarEnArchivo(ruta:String):void   |
+| + ordenarPor(criterio:Comparator):void |
+| + mostrarJugadores():void              |
++----------------------+
+
+2️⃣ Clase Jugador
+
+Aquí defines los atributos y usas Comparable para un orden natural (por ejemplo, por trofeos).
+
+public class Jugador implements Comparable<Jugador> {
+    private String nombre;
+    private int nivelRey, trofeos, copas, coronas, cartas;
+    private int victoriasTotales, victoriasTorneo;
+
+    public Jugador(String nombre, int nivelRey, int trofeos, int copas, int coronas,
+                   int cartas, int victoriasTotales, int victoriasTorneo) {
+        this.nombre = nombre;
+        this.nivelRey = nivelRey;
+        this.trofeos = trofeos;
+        this.copas = copas;
+        this.coronas = coronas;
+        this.cartas = cartas;
+        this.victoriasTotales = victoriasTotales;
+        this.victoriasTorneo = victoriasTorneo;
+    }
+
+    // Orden natural: por trofeos
+    @Override
+    public int compareTo(Jugador otro) {
+        return Integer.compare(this.trofeos, otro.trofeos);
+    }
+
+    @Override
+    public String toString() {
+        return nombre + ";" + nivelRey + ";" + trofeos + ";" + copas + ";" + coronas +
+               ";" + cartas + ";" + victoriasTotales + ";" + victoriasTorneo;
+    }
+}
+
+3️⃣ Clase GestorJugadores
+
+Esta maneja la lectura/escritura de archivo y diferentes ordenamientos usando Comparator.
+
+import java.io.*;
+import java.util.*;
+
+public class GestorJugadores {
+    private List<Jugador> jugadores = new ArrayList<>();
+
+    public void cargarDesdeArchivo(String ruta) throws IOException {
+        try (BufferedReader br = new BufferedReader(new FileReader(ruta))) {
+            String linea;
+            while ((linea = br.readLine()) != null) {
+                String[] datos = linea.split(";");
+                Jugador j = new Jugador(
+                        datos[0],
+                        Integer.parseInt(datos[1]),
+                        Integer.parseInt(datos[2]),
+                        Integer.parseInt(datos[3]),
+                        Integer.parseInt(datos[4]),
+                        Integer.parseInt(datos[5]),
+                        Integer.parseInt(datos[6]),
+                        Integer.parseInt(datos[7])
+                );
+                jugadores.add(j);
+            }
+        }
+    }
+
+    public void guardarEnArchivo(String ruta) throws IOException {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(ruta))) {
+            for (Jugador j : jugadores) {
+                pw.println(j);
+            }
+        }
+    }
+
+    public void ordenarPor(Comparator<Jugador> criterio) {
+        jugadores.sort(criterio);
+    }
+
+    public void mostrarJugadores() {
+        for (Jugador j : jugadores) {
+            System.out.println(j);
+        }
+    }
+}
+
+4️⃣ Ejemplo de uso (Main)
+public class Main {
+    public static void main(String[] args) {
+        try {
+            GestorJugadores gestor = new GestorJugadores();
+            gestor.cargarDesdeArchivo("jugadores.txt");
+
+            // Orden natural (trofeos)
+            System.out.println("Ordenados por trofeos:");
+            gestor.ordenarPor(Comparator.naturalOrder());
+            gestor.mostrarJugadores();
+
+            // Orden alternativo (victorias torneo)
+            System.out.println("\nOrdenados por victorias en torneo:");
+            gestor.ordenarPor(Comparator.comparingInt(j -> j.getVictoriasTorneo()));
+            gestor.mostrarJugadores();
+
+            gestor.guardarEnArchivo("jugadores_ordenados.txt");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+5️⃣ Informe (ejemplo de lo que podrías escribir)
+
+Prompts usados con IA:
+
+"Hazme un esquema de diagrama de clases para un sistema de ordenamiento de jugadores de Clash Royale"
+
+"Dame ideas de cómo usar Comparable y Comparator en Java"
+
+Ideas tomadas:
+
+Separar la clase Jugador del GestorJugadores.
+
+Usar Comparator para distintos criterios de ordenamiento.
+
+Adaptaciones propias:
+
+Cambié el orden natural a trofeos (originalmente me sugería por nombre).
+
+Decidí que GestorJugadores se encargara de leer/escribir archivos, no cada jugador.
+
+Implementé mis propios métodos de impresión y guardado.
+
+👉 Este es un ejemplo base, puedes ajustarlo según lo que te pidan (por ejemplo, agregar más comparadores: por coronas, por nivel del rey, etc.).
+
+¿Quieres que te prepare también ejemplos de distintos comparadores (por victorias totales, coronas, nivel del rey) para que los tengas listos?
+
+Dijiste:
+Y como podria armar los algoritmos de ordenamiento?
+ChatGPT dijo:
+
+Muy buena pregunta 👌.
+Tu profesor pide implementar algoritmos clásicos de ordenamiento en estructuras de datos lineales, así que no basta con usar Collections.sort(). Tienes que programar, por ejemplo:
+
+Burbuja (Bubble Sort)
+
+Selección (Selection Sort)
+
+Inserción (Insertion Sort)
+
+(Opcionalmente) Merge Sort o QuickSort para eficiencia.
+
+1️⃣ Idea general
+
+Cada algoritmo recibe un array o lista de jugadores y un Comparator para decidir el criterio de comparación (trofeos, coronas, etc.).
+
+Ejemplo de firma de método:
+
+public void bubbleSort(List<Jugador> jugadores, Comparator<Jugador> criterio) { ... }
+
+2️⃣ Ejemplo: Bubble Sort
+public void bubbleSort(List<Jugador> jugadores, Comparator<Jugador> criterio) {
+    int n = jugadores.size();
+    boolean swapped;
+    for (int i = 0; i < n - 1; i++) {
+        swapped = false;
+        for (int j = 0; j < n - i - 1; j++) {
+            if (criterio.compare(jugadores.get(j), jugadores.get(j + 1)) > 0) {
+                // Intercambio
+                Jugador temp = jugadores.get(j);
+                jugadores.set(j, jugadores.get(j + 1));
+                jugadores.set(j + 1, temp);
+                swapped = true;
+            }
+        }
+        if (!swapped) break; // Optimización
+    }
+}
+
+3️⃣ Ejemplo: Selection Sort
+public void selectionSort(List<Jugador> jugadores, Comparator<Jugador> criterio) {
+    int n = jugadores.size();
+    for (int i = 0; i < n - 1; i++) {
+        int minIndex = i;
+        for (int j = i + 1; j < n; j++) {
+            if (criterio.compare(jugadores.get(j), jugadores.get(minIndex)) < 0) {
+                minIndex = j;
+            }
+        }
+        // Intercambio
+        Jugador temp = jugadores.get(minIndex);
+        jugadores.set(minIndex, jugadores.get(i));
+        jugadores.set(i, temp);
+    }
+}
+
+4️⃣ Ejemplo: Insertion Sort
+public void insertionSort(List<Jugador> jugadores, Comparator<Jugador> criterio) {
+    int n = jugadores.size();
+    for (int i = 1; i < n; i++) {
+        Jugador key = jugadores.get(i);
+        int j = i - 1;
+
+        while (j >= 0 && criterio.compare(jugadores.get(j), key) > 0) {
+            jugadores.set(j + 1, jugadores.get(j));
+            j--;
+        }
+        jugadores.set(j + 1, key);
+    }
+}
+
+5️⃣ Uso en tu GestorJugadores
+// Ejemplo de uso en Main
+GestorJugadores gestor = new GestorJugadores();
+gestor.cargarDesdeArchivo("jugadores.txt");
+
+// Ordenar por burbuja según trofeos
+gestor.bubbleSort(gestor.getJugadores(), Comparator.comparingInt(Jugador::getTrofeos));
+gestor.mostrarJugadores();
+
+
+(tendrías que exponer un getJugadores() para acceder a la lista).
+
+6️⃣ Ventaja de este diseño
+
+Con Comparator puedes ordenar por cualquier criterio (trofeos, victorias, coronas, etc.) sin duplicar algoritmos.
+
+Te permite mostrar varios algoritmos y comparar sus resultados y eficiencia.
+
+👉 ¿Quieres que te arme un Main de prueba donde se apliquen los tres algoritmos (burbuja, selección e inserción) sobre la misma lista de jugadores para que veas cómo se comportan?
+
+
+
+Tome en cuenta el como armo el diagrama de clases, elementos del ejemplo de la clase Jugador que me dio, ademas del gestor, a pesar de que no queria verlo, ademas me dio ideas de como podria hacer uso de ordenamiento de datos
